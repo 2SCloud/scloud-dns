@@ -5,6 +5,7 @@ use crate::workers::{SCloudWorker, WorkerType};
 use std::path::Path;
 use std::sync::Arc;
 use tokio::sync::mpsc;
+use std::time::Duration;
 
 mod config;
 mod dns;
@@ -22,13 +23,16 @@ async fn main() -> Result<(), SCloudException> {
         println!(
             r#"
         ██████╗ ███████╗ ██████╗██╗      ██████╗ ██╗   ██╗██████╗
-        ╚════██╗██╔════╝██╔════╝██║     ██╔═══██╗██║   ██║██╔══██╗  scloud-dns (v0.2.3)
+        ╚════██╗██╔════╝██╔════╝██║     ██╔═══██╗██║   ██║██╔══██╗  {} {}
          █████╔╝███████╗██║     ██║     ██║   ██║██║   ██║██║  ██║      org: https://github.com/2SCloud/
         ██╔═══╝ ╚════██║██║     ██║     ██║   ██║██║   ██║██║  ██║      rep: https://github.com/2SCloud/scloud-dns
         ███████╗███████║╚██████╗███████╗╚██████╔╝╚██████╔╝██████╔╝      own: @onihilist
         ╚══════╝╚══════╝ ╚═════╝╚══════╝ ╚═════╝  ╚═════╝ ╚═════╝
-        "#
+        "#, config.server.name, config.server.version
         );
+        if config.logging.consumption[0] {
+            crate::utils::consumption::spawn_consumption_thread(Duration::from_millis(500));
+        }
     } else {
         ratatui::run(|terminal| ui::App::default().run(terminal));
     }
