@@ -34,5 +34,7 @@ http-body-util = "0.1"
 dashmap = "6"
 base64 = "0.22"
 
+sysinfo = "0.33"
+
 [dev-dependencies]
 wiremock = "0.6"
