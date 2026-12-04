@@ -37,6 +37,7 @@ mod tests {
                 rotate: false,
                 max_size_mb: 1,
                 format: LogFormat::TEXT,
+                consumption: [false, false]
             };
 
             logging::init(cfg).expect("logger init failed");
