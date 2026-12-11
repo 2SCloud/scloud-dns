@@ -415,6 +415,7 @@ impl Default for Config {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ServerConfig {
     pub name: String,
+    pub instance_id: String,
     pub version: String,
     pub environment: String,
     pub max_concurrent_requests: usize,
@@ -433,6 +434,7 @@ impl Default for ServerConfig {
     fn default() -> Self {
         ServerConfig {
             name: "scloud-dns".to_string(),
+            instance_id: "scloud-dns-00".to_string(),
             version: env!("CARGO_PKG_VERSION").to_string(),
             environment: "production".to_string(),
             max_concurrent_requests: 5000,

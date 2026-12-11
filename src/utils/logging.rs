@@ -3,6 +3,7 @@ use crate::exceptions::SCloudException;
 use crate::utils::time::{format_system_time, now_epoch_ms};
 use crate::utils::uuid;
 use crate::utils::consumption::ConsumptionMonitor;
+use crate::config::ServerConfig;
 
 use once_cell::sync::OnceCell;
 use serde_json::json;
@@ -31,16 +32,22 @@ pub struct OtelLog {
 
 pub static LOG_SENDER: OnceCell<mpsc::Sender<OtelLog>> = OnceCell::new();
 static LOGGER: OnceLock<Mutex<Logger>> = OnceLock::new();
+static OTLP_RESOURCE: OnceLock<serde_json::Value> = OnceLock::new();
+
+pub fn init_otlp_resource(server: &ServerConfig) {
+    let _ = OTLP_RESOURCE.set(json!({
+        "attributes": [
+            { "key": "service.name",        "value": { "stringValue": server.name } },
+            { "key": "service.instance.id", "value": { "stringValue": server.instance_id } }
+        ]
+    }));
+}
 
 pub fn build_otlp_payload(logs: &[OtelLog]) -> serde_json::Value {
+    let resource = OTLP_RESOURCE.get().cloned().unwrap_or_else(|| json!({ "attributes": [] }));
     json!({
         "resourceLogs": [{
-            "resource": {
-                "attributes": [
-                    { "key": "service.name",        "value": { "stringValue": "scloud-dns" } }, // use server cfg name
-                    { "key": "service.instance.id", "value": { "stringValue": format!("scloud-dns-{}", uuid::generate_uuid()) } } // add & use server cfg instance name
-                ]
-            },
+            "resource": resource,
             "scopeLogs": [{
                 "scope": { "name": "scloud.logger", "version": env!("CARGO_PKG_VERSION") },
                 "logRecords": logs.iter().map(|log| {
