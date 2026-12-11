@@ -18,6 +18,7 @@ mod workers;
 async fn main() -> Result<(), SCloudException> {
     let config = Config::from_file(Path::new("./config/config.json"))?;
     utils::logging::init(config.logging.clone())?;
+    utils::logging::init_otlp_resource(&config.server);
 
     if config.logging.dyn_ui == false {
         println!(
